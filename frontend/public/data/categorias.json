@@ -1,0 +1,9 @@
+[
+  { "id": "remeras", "nombre": "Remeras", "ventas": 120 },
+  { "id": "buzos", "nombre": "Buzos", "ventas": 95 },
+  { "id": "pantalones", "nombre": "Pantalones", "ventas": 80 },
+  { "id": "camperas", "nombre": "Camperas", "ventas": 45 },
+  { "id": "calzado", "nombre": "Calzado", "ventas": 70 },
+  { "id": "bebes", "nombre": "Bebés", "ventas": 35 },
+  { "id": "accesorios", "nombre": "Accesorios", "ventas": 50 }
+]
