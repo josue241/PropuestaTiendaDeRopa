@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import CarruselProductos from '../components/CarruselProductos';
 import ProductoModal from '../components/ProductoModal';
 import {
@@ -7,55 +6,72 @@ import {
   obtenerProductos,
 } from '../services/catalogoService';
 import {
-  obtenerCategoriasMasCompradas,
   obtenerDeTemporada,
   obtenerEnOferta,
   obtenerParaVos,
-  registrarInteresCategoria,
 } from '../services/seccionesService';
 import { agregarItemCarrito } from '../services/carritoWhatsappService';
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
+  const [ofertas, setOfertas] = useState([]);
+  const [temporada, setTemporada] = useState([]);
   const [productoModal, setProductoModal] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let activo = true;
+    setCargando(true);
+    setError('');
+
     Promise.all([obtenerProductos(), obtenerCategorias()])
-      .then(([prods, cats]) => {
+      .then(async ([prods, cats]) => {
         if (!activo) return;
         setProductos(prods);
         setCategorias(cats);
+
+        const [ofertasRes, temporadaRes] = await Promise.all([
+          obtenerEnOferta(prods, true),
+          obtenerDeTemporada(prods, true),
+        ]);
+        if (!activo) return;
+        setOfertas(Array.isArray(ofertasRes) ? ofertasRes : []);
+        setTemporada(Array.isArray(temporadaRes) ? temporadaRes : []);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError(err?.message || 'No se pudo cargar el catalogo');
       })
       .finally(() => {
         if (activo) setCargando(false);
       });
+
     return () => {
       activo = false;
     };
   }, []);
 
-  const ofertas = useMemo(() => obtenerEnOferta(productos, true), [productos]);
-  const temporada = useMemo(() => obtenerDeTemporada(productos, true), [productos]);
-  const topCategorias = useMemo(
-    () => obtenerCategoriasMasCompradas(categorias, 4),
-    [categorias]
-  );
   const paraVos = useMemo(
     () => obtenerParaVos(productos, categorias, 6),
     [productos, categorias]
   );
 
-  const handleAgregarAlCarrito = (item) => {
-    agregarItemCarrito(item);
+  const handleAgregarAlCarrito = (item, cantidad = 1) => {
+    const cant = Math.max(1, Number(cantidad) || 1);
+    for (let i = 0; i < cant; i += 1) {
+      agregarItemCarrito(item);
+    }
     window.dispatchEvent(new Event('carrito-actualizado'));
   };
 
   if (cargando) {
-    return <p className="home-shell px-3">Cargando catálogo...</p>;
+    return <p className="home-shell px-3">Cargando catalogo...</p>;
+  }
+
+  if (error && productos.length === 0) {
+    return <p className="home-shell px-3 text-danger">{error}</p>;
   }
 
   return (
@@ -76,29 +92,6 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="home-bloque-panel">
-        <div className="home-bloque-head">
-          <h2>Categorías más compradas</h2>
-          <Link to="/catalogo">Explorar</Link>
-        </div>
-        <div className="cats-grid">
-          {topCategorias.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className="cat-card-btn"
-              onClick={() => {
-                registrarInteresCategoria(cat.id, 2);
-                navigate(`/catalogo?categoria=${encodeURIComponent(cat.id)}`);
-              }}
-            >
-              <strong>{cat.nombre}</strong>
-              <small>{cat.ventas || 0} ventas</small>
-            </button>
-          ))}
-        </div>
-      </section>
-
       <section className="home-bloque">
         <CarruselProductos
           titulo="Recomendado para ti"
@@ -108,10 +101,10 @@ export default function HomePage() {
       </section>
 
       <ProductoModal
-        productoInicial={productoModal}
+        producto={productoModal}
         productos={productos}
-        onCerrar={() => setProductoModal(null)}
-        onAgregarAlCarrito={handleAgregarAlCarrito}
+        onClose={() => setProductoModal(null)}
+        onAgregarCarrito={handleAgregarAlCarrito}
       />
     </div>
   );

@@ -1,25 +1,29 @@
+
+-- EJECUTAR PARA CARGAR ESTOS VALORES:
+-- psql -U postgres -d tienda-ropa -f database/seed.sql
+
 -- ==========================================
 -- SEED VARIADITO PARA LA TIENDA (PostgreSQL)
+-- Logica: 1 fila en prenda por talle (codigo unico por talle),
+-- con variantes (color/stock/fotos) propias de ese talle.
 -- ==========================================
 
--- 1. Géneros
 INSERT INTO genero (nombre, activo) VALUES
   ('Hombre', TRUE),
   ('Mujer', TRUE),
-  ('Niño', TRUE),
-  ('Niña', TRUE),
-  ('Bebés', TRUE),
+  ('Nino', TRUE),
+  ('Nina', TRUE),
+  ('Bebes', TRUE),
   ('Unisex', TRUE)
 ON CONFLICT (nombre) DO NOTHING;
 
--- 2. Categorías (con lista_talles en JSONB, incluyendo "Único" donde aplica)
 INSERT INTO categoria (nombre, slug, lista_talles, genero_id, activa)
-SELECT 'Remeras', 'remeras', '["XS","S","M","L","XL","XXL","Único"]'::jsonb, id, TRUE
+SELECT 'Remeras', 'remeras', '["XS","S","M","L","XL","XXL","Unico"]'::jsonb, id, TRUE
 FROM genero WHERE nombre = 'Unisex'
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO categoria (nombre, slug, lista_talles, genero_id, activa)
-SELECT 'Buzos', 'buzos', '["S","M","L","XL","XXL","Único"]'::jsonb, id, TRUE
+SELECT 'Buzos', 'buzos', '["S","M","L","XL","XXL","Unico"]'::jsonb, id, TRUE
 FROM genero WHERE nombre = 'Unisex'
 ON CONFLICT (slug) DO NOTHING;
 
@@ -39,24 +43,23 @@ FROM genero WHERE nombre = 'Unisex'
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO categoria (nombre, slug, lista_talles, genero_id, activa)
-SELECT 'Accesorios', 'accesorios', '["Único"]'::jsonb, id, TRUE
+SELECT 'Accesorios', 'accesorios', '["Unico"]'::jsonb, id, TRUE
 FROM genero WHERE nombre = 'Unisex'
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO categoria (nombre, slug, lista_talles, genero_id, activa)
-SELECT 'Bebés', 'bebes', '["0","1","2","3","4","Único"]'::jsonb, id, TRUE
-FROM genero WHERE nombre = 'Bebés'
+SELECT 'Bebes', 'bebes', '["0","1","2","3","4","Unico"]'::jsonb, id, TRUE
+FROM genero WHERE nombre = 'Bebes'
 ON CONFLICT (slug) DO NOTHING;
 
--- 3. Prendas variaditas (algunas en oferta, otras precio normal)
 INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'REM-OV-001',
+  'REM-OV-001-L',
   'Remera Oversize Heavy',
-  'Algodón peinado 24/1 con caída amplia y cuello rib.',
-  22000, 28000, 'L', ' NorteTextil', 'Temporada', TRUE,
+  'Algodon peinado 24/1 con caida amplia y cuello rib.',
+  22000, 28000, 'L', 'NorteTextil', 'Temporada', TRUE,
   (SELECT id FROM categoria WHERE slug = 'remeras'),
   (SELECT id FROM genero WHERE nombre = 'Unisex')
 ON CONFLICT (codigo) DO NOTHING;
@@ -65,7 +68,19 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'BUZ-CN-002',
+  'REM-OV-001-XL',
+  'Remera Oversize Heavy',
+  'Algodon peinado 24/1 con caida amplia y cuello rib.',
+  22000, 28000, 'XL', 'NorteTextil', 'Temporada', TRUE,
+  (SELECT id FROM categoria WHERE slug = 'remeras'),
+  (SELECT id FROM genero WHERE nombre = 'Unisex')
+ON CONFLICT (codigo) DO NOTHING;
+
+INSERT INTO prenda (
+  codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
+)
+SELECT
+  'BUZ-CN-002-XL',
   'Buzo Canguro Frisa',
   'Frisa invisible pesada con capucha doble y bolsillo canguro.',
   45000, NULL, 'XL', 'SurUrbano', 'Invierno', TRUE,
@@ -77,10 +92,22 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'PAN-CG-003',
-  'Pantalón Cargo Gabardina',
+  'BUZ-CN-002-L',
+  'Buzo Canguro Frisa',
+  'Frisa invisible pesada con capucha doble y bolsillo canguro.',
+  45000, NULL, 'L', 'SurUrbano', 'Invierno', TRUE,
+  (SELECT id FROM categoria WHERE slug = 'buzos'),
+  (SELECT id FROM genero WHERE nombre = 'Hombre')
+ON CONFLICT (codigo) DO NOTHING;
+
+INSERT INTO prenda (
+  codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
+)
+SELECT
+  'PAN-CG-003-40',
+  'Pantalon Cargo Gabardina',
   'Gabardina reforzada con bolsillos laterales amplios.',
-  52000, 60000, '40', 'AtelierSur', 'Media Estación', TRUE,
+  52000, 60000, '40', 'AtelierSur', 'Media Estacion', TRUE,
   (SELECT id FROM categoria WHERE slug = 'pantalones'),
   (SELECT id FROM genero WHERE nombre = 'Mujer')
 ON CONFLICT (codigo) DO NOTHING;
@@ -89,9 +116,9 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'CAM-PF-004',
+  'CAM-PF-004-M',
   'Campera Puffer Corta',
-  'Relleno térmico liviano y cierre frontal.',
+  'Relleno termico liviano y cierre frontal.',
   84000, NULL, 'M', 'AndesWear', 'Invierno', TRUE,
   (SELECT id FROM categoria WHERE slug = 'camperas'),
   (SELECT id FROM genero WHERE nombre = 'Mujer')
@@ -101,7 +128,7 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'CAL-RN-005',
+  'CAL-RN-005-42',
   'Zapatilla Runner Lite',
   'Base liviana y capellada respirable para uso diario.',
   89000, 105000, '42', 'Passo', 'Temporada', TRUE,
@@ -113,10 +140,10 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'ACC-GB-006',
-  'Gorra Gabardina Clásica',
-  'Regulación trasera metálica, ideal para regalo o combo.',
-  18000, NULL, 'Único', 'NorteTextil', 'Verano', TRUE,
+  'ACC-GB-006-UNICO',
+  'Gorra Gabardina Clasica',
+  'Regulacion trasera metalica, ideal para regalo o combo.',
+  18000, NULL, 'Unico', 'NorteTextil', 'Verano', TRUE,
   (SELECT id FROM categoria WHERE slug = 'accesorios'),
   (SELECT id FROM genero WHERE nombre = 'Unisex')
 ON CONFLICT (codigo) DO NOTHING;
@@ -125,58 +152,66 @@ INSERT INTO prenda (
   codigo, nombre, descripcion, precio, precio_anterior, talle, marca, temporada, activa, categoria_id, genero_id
 )
 SELECT
-  'BEB-CJ-007',
-  'Conjunto Bebé Algodón',
-  'Batita y ranita suave hipoalergénica.',
-  24500, NULL, '2', 'Pequeños', 'Temporada', TRUE,
+  'BEB-CJ-007-2',
+  'Conjunto Bebe Algodon',
+  'Batita y ranita suave hipoalergenica.',
+  24500, NULL, '2', 'Pequenos', 'Temporada', TRUE,
   (SELECT id FROM categoria WHERE slug = 'bebes'),
-  (SELECT id FROM genero WHERE nombre = 'Bebés')
+  (SELECT id FROM genero WHERE nombre = 'Bebes')
 ON CONFLICT (codigo) DO NOTHING;
 
--- 4. Variantes (distinto stock por color, incluyendo algún color en 0)
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Negro carbón', 6, TRUE FROM prenda WHERE codigo = 'REM-OV-001'
+SELECT id, 'Negro carbon', 6, TRUE FROM prenda WHERE codigo = 'REM-OV-001-L'
 UNION ALL
-SELECT id, 'Blanco óptico', 3, TRUE FROM prenda WHERE codigo = 'REM-OV-001'
+SELECT id, 'Blanco optico', 3, TRUE FROM prenda WHERE codigo = 'REM-OV-001-L'
 UNION ALL
-SELECT id, 'Terracota', 0, TRUE FROM prenda WHERE codigo = 'REM-OV-001'
+SELECT id, 'Terracota', 0, TRUE FROM prenda WHERE codigo = 'REM-OV-001-L'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Crudo natural', 4, TRUE FROM prenda WHERE codigo = 'BUZ-CN-002'
+SELECT id, 'Negro carbon', 4, TRUE FROM prenda WHERE codigo = 'REM-OV-001-XL'
 UNION ALL
-SELECT id, 'Grafito', 5, TRUE FROM prenda WHERE codigo = 'BUZ-CN-002'
+SELECT id, 'Grafito', 2, TRUE FROM prenda WHERE codigo = 'REM-OV-001-XL'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Verde musgo', 2, TRUE FROM prenda WHERE codigo = 'PAN-CG-003'
+SELECT id, 'Crudo natural', 4, TRUE FROM prenda WHERE codigo = 'BUZ-CN-002-XL'
 UNION ALL
-SELECT id, 'Negro', 7, TRUE FROM prenda WHERE codigo = 'PAN-CG-003'
+SELECT id, 'Grafito', 5, TRUE FROM prenda WHERE codigo = 'BUZ-CN-002-XL'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Champagne', 3, TRUE FROM prenda WHERE codigo = 'CAM-PF-004'
+SELECT id, 'Negro', 3, TRUE FROM prenda WHERE codigo = 'BUZ-CN-002-L'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Blanco / Gris', 5, TRUE FROM prenda WHERE codigo = 'CAL-RN-005'
+SELECT id, 'Verde musgo', 2, TRUE FROM prenda WHERE codigo = 'PAN-CG-003-40'
 UNION ALL
-SELECT id, 'Negro mate', 2, TRUE FROM prenda WHERE codigo = 'CAL-RN-005'
+SELECT id, 'Negro', 7, TRUE FROM prenda WHERE codigo = 'PAN-CG-003-40'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Arena', 9, TRUE FROM prenda WHERE codigo = 'ACC-GB-006'
-UNION ALL
-SELECT id, 'Azul marino', 4, TRUE FROM prenda WHERE codigo = 'ACC-GB-006'
+SELECT id, 'Champagne', 3, TRUE FROM prenda WHERE codigo = 'CAM-PF-004-M'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
 INSERT INTO variante (prenda_id, color, stock, activa)
-SELECT id, 'Manteca', 6, TRUE FROM prenda WHERE codigo = 'BEB-CJ-007'
+SELECT id, 'Blanco / Gris', 5, TRUE FROM prenda WHERE codigo = 'CAL-RN-005-42'
 UNION ALL
-SELECT id, 'Rosa viejo', 3, TRUE FROM prenda WHERE codigo = 'BEB-CJ-007'
+SELECT id, 'Negro mate', 2, TRUE FROM prenda WHERE codigo = 'CAL-RN-005-42'
 ON CONFLICT (prenda_id, color) DO NOTHING;
 
--- 5. Fotos por variante (ordenadas 1..2)
+INSERT INTO variante (prenda_id, color, stock, activa)
+SELECT id, 'Arena', 9, TRUE FROM prenda WHERE codigo = 'ACC-GB-006-UNICO'
+UNION ALL
+SELECT id, 'Azul marino', 4, TRUE FROM prenda WHERE codigo = 'ACC-GB-006-UNICO'
+ON CONFLICT (prenda_id, color) DO NOTHING;
+
+INSERT INTO variante (prenda_id, color, stock, activa)
+SELECT id, 'Manteca', 6, TRUE FROM prenda WHERE codigo = 'BEB-CJ-007-2'
+UNION ALL
+SELECT id, 'Rosa viejo', 3, TRUE FROM prenda WHERE codigo = 'BEB-CJ-007-2'
+ON CONFLICT (prenda_id, color) DO NOTHING;
+
 WITH v AS (
   SELECT var.id AS variante_id, p.codigo, var.color
   FROM variante var
@@ -187,20 +222,21 @@ SELECT v.variante_id, urls.url, urls.orden
 FROM v
 CROSS JOIN LATERAL (
   VALUES
-    ('REM-OV-001', 'Negro carbón', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', 1),
-    ('REM-OV-001', 'Negro carbón', 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80', 2),
-    ('REM-OV-001', 'Blanco óptico', 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80', 1),
-    ('BUZ-CN-002', 'Crudo natural', 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80', 1),
-    ('BUZ-CN-002', 'Grafito', 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=800&q=80', 1),
-    ('PAN-CG-003', 'Verde musgo', 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', 1),
-    ('CAM-PF-004', 'Champagne', 'https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=800&q=80', 1),
-    ('CAL-RN-005', 'Blanco / Gris', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', 1),
-    ('BEB-CJ-007', 'Manteca', 'https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=800&q=80', 1)
+    ('REM-OV-001-L', 'Negro carbon', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', 1),
+    ('REM-OV-001-L', 'Negro carbon', 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80', 2),
+    ('REM-OV-001-L', 'Blanco optico', 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80', 1),
+    ('REM-OV-001-XL', 'Negro carbon', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', 1),
+    ('BUZ-CN-002-XL', 'Crudo natural', 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80', 1),
+    ('BUZ-CN-002-XL', 'Grafito', 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=800&q=80', 1),
+    ('BUZ-CN-002-L', 'Negro', 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80', 1),
+    ('PAN-CG-003-40', 'Verde musgo', 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', 1),
+    ('CAM-PF-004-M', 'Champagne', 'https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=800&q=80', 1),
+    ('CAL-RN-005-42', 'Blanco / Gris', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', 1),
+    ('BEB-CJ-007-2', 'Manteca', 'https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=800&q=80', 1)
 ) AS urls(codigo, color, url, orden)
 WHERE v.codigo = urls.codigo AND v.color = urls.color
 ON CONFLICT (variante_id, orden) DO NOTHING;
 
--- 6. Venta de prueba (para verificar snapshots e ítems)
 INSERT INTO venta (codigo, estado, cliente_nombre, nota, total)
 VALUES ('WA-2026-0001', 'PENDIENTE_WA', 'Camila', 'Retira por el local', 67000)
 ON CONFLICT (codigo) DO NOTHING;
@@ -219,7 +255,7 @@ SELECT
   p.talle
 FROM variante var
 JOIN prenda p ON p.id = var.prenda_id
-WHERE p.codigo = 'REM-OV-001' AND var.color = 'Negro carbón'
+WHERE p.codigo = 'REM-OV-001-L' AND var.color = 'Negro carbon'
   AND NOT EXISTS (
     SELECT 1 FROM item_de_venta iv
     WHERE iv.venta_id = (SELECT id FROM venta WHERE codigo = 'WA-2026-0001')
@@ -240,7 +276,7 @@ SELECT
   p.talle
 FROM variante var
 JOIN prenda p ON p.id = var.prenda_id
-WHERE p.codigo = 'BUZ-CN-002' AND var.color = 'Crudo natural'
+WHERE p.codigo = 'BUZ-CN-002-XL' AND var.color = 'Crudo natural'
   AND NOT EXISTS (
     SELECT 1 FROM item_de_venta iv
     WHERE iv.venta_id = (SELECT id FROM venta WHERE codigo = 'WA-2026-0001')

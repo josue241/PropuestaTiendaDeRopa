@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import FotoPrenda from '../components/FotoPrenda';
 import {
   obtenerProductos,
   obtenerVariantesColor,
@@ -50,7 +51,7 @@ export default function ProductoPage() {
     return (
       <div className="page-shell">
         <p>No encontramos ese producto.</p>
-        <Link to="/catalogo" className="btn btn-dark">Volver al catálogo</Link>
+        <Link to="/catalogo" className="btn btn-dark">Volver al catalogo</Link>
       </div>
     );
   }
@@ -63,16 +64,19 @@ export default function ProductoPage() {
 
   const handleAgregar = (irAlCarrito = false) => {
     if (!talle) return;
-    agregarItemCarrito({
-      productoId: producto.id,
-      modeloId: producto.modeloId,
-      nombre: producto.nombre,
-      color: producto.colorNombre,
-      talle,
-      precio: producto.precio,
-      imagen: fotoActual,
-      cantidad,
-    });
+    agregarItemCarrito(
+      {
+        productoId: producto.id,
+        modeloId: producto.modeloId,
+        nombre: producto.nombre,
+        color: producto.colorNombre,
+        talle,
+        precio: producto.precio,
+        stock: producto.stock,
+        imagen: fotoActual,
+      },
+      cantidad
+    );
     window.dispatchEvent(new Event('carrito-actualizado'));
     setAgregadoOk(true);
     if (irAlCarrito) navigate('/carrito');
@@ -82,12 +86,11 @@ export default function ProductoPage() {
     <div className="page-shell">
       <div className="mb-3">
         <Link to="/catalogo" className="text-decoration-none text-secondary small">
-          ← Volver al catálogo
+          ← Volver al catalogo
         </Link>
       </div>
 
       <div className="row g-4 bg-white p-3 p-md-4 rounded-4 border shadow-sm">
-        {/* Galería estilo ML */}
         <div className="col-12 col-md-7">
           <div className="d-flex flex-column-reverse flex-md-row gap-2">
             {galeria.length > 1 && (
@@ -100,22 +103,21 @@ export default function ProductoPage() {
                     className={`p-0 rounded-2 overflow-hidden border flex-shrink-0 ${
                       idx === fotoIdx ? 'border-dark border-2' : 'border-secondary-subtle'
                     }`}
-                    style={{ width: 64, height: 78 }}
+                    style={{ width: 64 }}
                   >
-                    <img src={url} alt={`Foto ${idx + 1}`} className="w-100 h-100 object-fit-cover" />
+                    <FotoPrenda src={url} alt={`Foto ${idx + 1}`} ratio="4 / 5" />
                   </button>
                 ))}
               </div>
             )}
 
-            <div className="position-relative flex-grow-1 rounded-3 overflow-hidden bg-light border" style={{ aspectRatio: '4 / 5' }}>
-              <img src={fotoActual} alt={producto.nombre} className="w-100 h-100 object-fit-cover" />
+            <div className="position-relative flex-grow-1 rounded-3 overflow-hidden bg-light border">
+              <FotoPrenda src={fotoActual} alt={producto.nombre} ratio="4 / 5" />
               {producto.enOferta && <span className="badge-oferta">OFERTA</span>}
             </div>
           </div>
         </div>
 
-        {/* Detalle y compra */}
         <div className="col-12 col-md-5 d-flex flex-column">
           <span className="text-uppercase small text-muted fw-semibold">
             {producto.segmento} · {producto.genero}
@@ -123,10 +125,10 @@ export default function ProductoPage() {
           <h1 className="h3 fw-bold mt-1 mb-2">{producto.nombre}</h1>
 
           <div className="d-flex align-items-baseline gap-2 mb-3">
-            <span className="fs-2 fw-bold">${producto.precio.toLocaleString('es-AR')}</span>
+            <span className="fs-2 fw-bold">${Number(producto.precio || 0).toLocaleString('es-AR')}</span>
             {producto.precioAnterior && (
               <span className="text-muted text-decoration-line-through">
-                ${producto.precioAnterior.toLocaleString('es-AR')}
+                ${Number(producto.precioAnterior).toLocaleString('es-AR')}
               </span>
             )}
           </div>
@@ -160,10 +162,10 @@ export default function ProductoPage() {
 
           <div className="mb-4">
             <div className="small mb-2">
-              Talle: <strong>{talle || 'Elegí uno'}</strong>
+              Talle: <strong>{talle || 'Elegi uno'}</strong>
             </div>
             <div className="d-flex flex-wrap gap-2">
-              {producto.tallesDisponibles.map((t) => (
+              {(producto.tallesDisponibles || []).map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -204,7 +206,7 @@ export default function ProductoPage() {
               className="btn flex-grow-1 fw-bold py-2"
               style={{ background: 'var(--wa)', color: '#fff' }}
             >
-              Añadir al carrito
+              Anadir al carrito
             </button>
           </div>
 
@@ -219,7 +221,7 @@ export default function ProductoPage() {
 
           {agregadoOk && (
             <div className="alert alert-success py-2 px-3 mt-3 mb-0 small">
-              Listo, se sumó al pedido de WhatsApp.
+              Listo, se sumo al pedido de WhatsApp.
             </div>
           )}
         </div>

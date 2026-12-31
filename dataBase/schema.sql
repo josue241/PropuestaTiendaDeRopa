@@ -1,7 +1,9 @@
 --EJECUTAR LA PRIMERA VEZ PARA QUE CREE LA BASE DE DATOS:
 -- psql -U postgres -f database/schema.sql
 
-CREATE DATABASE "tienda-ropa"
+DROP DATABASE IF EXISTS "tienda-ropa";
+
+CREATE DATABASE "tienda-ropa";
 
 \c "tienda-ropa"
 
